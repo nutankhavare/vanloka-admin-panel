@@ -1,0 +1,226 @@
+import React, { useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import "./Organisation.css";
+import { Organisation } from "./Organisation.types";
+
+interface OrgShowPageProps {
+  organisations: Organisation[];
+}
+
+type Tab =
+  | "overview"
+  | "staff"
+  | "vehicles"
+  | "beacons"
+  | "gps"
+  | "plans"
+  | "travellers";
+
+const TABS: { key: Tab; label: string; icon: string }[] = [
+  { key: "overview", label: "Overview", icon: "🏢" },
+  { key: "staff", label: "Staff", icon: "👥" },
+  { key: "vehicles", label: "Vehicles", icon: "🚌" },
+  { key: "beacons", label: "Beacons", icon: "📡" },
+  { key: "gps", label: "GPS Devices", icon: "📍" },
+  { key: "plans", label: "Plans", icon: "💳" },
+  { key: "travellers", label: "Travellers", icon: "✈️" },
+];
+
+const OrgShowPage: React.FC<OrgShowPageProps> = ({ organisations }) => {
+  const navigate = useNavigate();
+  const { id } = useParams<{ id: string }>();
+  const org = organisations.find((o) => o.id === Number(id));
+  const [activeTab, setActiveTab] = useState<Tab>("overview");
+
+  if (!org) {
+    return (
+      <div className="page-container">
+        <p style={{ color: "var(--text-secondary)" }}>
+          Organisation not found.{" "}
+          <button
+            className="org-back-btn"
+            onClick={() => navigate("/organisations")}
+          >
+            ← Back
+          </button>
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="page-container">
+      {/* Back */}
+      <div className="org-back-bar">
+        <button
+          className="org-back-btn"
+          onClick={() => navigate("/organisations")}
+        >
+          ← BACK
+        </button>
+      </div>
+
+      {/* Header card */}
+      <div className="org-show-header">
+        <div className="org-show-identity">
+          <div className="org-show-avatar">{org.name.charAt(0)}</div>
+          <div>
+            <div className="org-show-name">{org.name}</div>
+            <div className="org-show-meta">
+              <span className="org-type-badge">
+                🏢 {org.type.replace(/_/g, " ")}
+              </span>
+              <span className="org-show-meta-item">
+                📍 {org.city}, {org.state}
+              </span>
+              <span className="org-domain-tag">{org.domain}</span>
+              <span
+                className={`org-status-badge ${org.status === "Active" ? "org-status-active" : "org-status-inactive"}`}
+              >
+                {org.status}
+              </span>
+            </div>
+          </div>
+        </div>
+        <button
+          className="org-onboard-btn"
+          onClick={() => navigate(`/organisations/edit/${org.id}`)}
+        >
+          ✏️ EDIT
+        </button>
+      </div>
+
+      {/* Tabs */}
+      <div className="org-tabs-bar">
+        {TABS.map((tab) => (
+          <button
+            key={tab.key}
+            className={`org-tab-btn ${activeTab === tab.key ? "active" : ""}`}
+            onClick={() => setActiveTab(tab.key)}
+          >
+            {tab.icon} {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Tab Content */}
+      <div className="org-tab-content">
+        {activeTab === "overview" && <OverviewTab org={org} />}
+        {activeTab === "staff" && <EmptyTab icon="👥" label="Staff" />}
+        {activeTab === "vehicles" && <EmptyTab icon="🚌" label="Vehicles" />}
+        {activeTab === "beacons" && <EmptyTab icon="📡" label="Beacons" />}
+        {activeTab === "gps" && <EmptyTab icon="📍" label="GPS Devices" />}
+        {activeTab === "plans" && <EmptyTab icon="💳" label="Plans" />}
+        {activeTab === "travellers" && (
+          <EmptyTab icon="✈️" label="Travellers" />
+        )}
+      </div>
+    </div>
+  );
+};
+
+/* ---- Overview Tab ---- */
+const OverviewTab: React.FC<{ org: Organisation }> = ({ org }) => (
+  <div>
+    <div
+      style={{
+        fontWeight: 700,
+        fontSize: "0.8rem",
+        textTransform: "uppercase",
+        letterSpacing: "0.06em",
+        color: "var(--text-secondary)",
+        marginBottom: "1rem",
+      }}
+    >
+      Basic Information
+    </div>
+    <div className="org-info-grid">
+      <InfoItem label="Organisation Name" value={org.name} />
+      <InfoItem label="Type" value={org.type.replace(/_/g, " ")} />
+      <InfoItem label="Registration Number" value={org.regNumber} mono />
+      <InfoItem label="Domain" value={org.domain} mono />
+      <InfoItem label="City" value={org.city} />
+      <InfoItem label="State" value={org.state} />
+      {org.email && <InfoItem label="Email" value={org.email} />}
+      {org.phone && <InfoItem label="Phone" value={org.phone} />}
+    </div>
+
+    {org.address && (
+      <>
+        <hr className="org-section-divider" />
+        <div
+          style={{
+            fontWeight: 700,
+            fontSize: "0.8rem",
+            textTransform: "uppercase",
+            letterSpacing: "0.06em",
+            color: "var(--text-secondary)",
+            marginBottom: "1rem",
+          }}
+        >
+          Address
+        </div>
+        <div className="org-info-item">
+          <div className="org-info-label">Full Address</div>
+          <div className="org-info-value">{org.address}</div>
+        </div>
+      </>
+    )}
+
+    <hr className="org-section-divider" />
+    <div
+      style={{
+        fontWeight: 700,
+        fontSize: "0.8rem",
+        textTransform: "uppercase",
+        letterSpacing: "0.06em",
+        color: "var(--text-secondary)",
+        marginBottom: "1rem",
+      }}
+    >
+      Account Details
+    </div>
+    <div className="org-info-grid">
+      <InfoItem label="Status" value={org.status} />
+      <InfoItem label="Created At" value={org.createdAt} />
+    </div>
+  </div>
+);
+
+const InfoItem: React.FC<{ label: string; value: string; mono?: boolean }> = ({
+  label,
+  value,
+  mono,
+}) => (
+  <div className="org-info-item">
+    <div className="org-info-label">{label}</div>
+    <div
+      className="org-info-value"
+      style={
+        mono
+          ? { fontFamily: "'JetBrains Mono', monospace", fontSize: "0.82rem" }
+          : {}
+      }
+    >
+      {value}
+    </div>
+  </div>
+);
+
+/* ---- Empty Tab placeholder ---- */
+const EmptyTab: React.FC<{ icon: string; label: string }> = ({
+  icon,
+  label,
+}) => (
+  <div className="org-empty-tab">
+    <div className="org-empty-tab-icon">{icon}</div>
+    <div style={{ fontWeight: 600, marginBottom: "0.375rem" }}>
+      No {label} yet
+    </div>
+    <div style={{ fontSize: "0.8rem" }}>
+      {label} assigned to this organisation will appear here.
+    </div>
+  </div>
+);
+
+export default OrgShowPage;

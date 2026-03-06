@@ -1,0 +1,41 @@
+import React from "react";
+import { Role } from "./types";
+
+interface DeleteRoleProps {
+  role: Role;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
+const DeleteRole: React.FC<DeleteRoleProps> = ({
+  role,
+  onConfirm,
+  onCancel,
+}) => {
+  return (
+    <div className="modal-overlay" onClick={onCancel}>
+      <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-icon">🗑️</div>
+        <h2 className="modal-title">Delete Role</h2>
+        <p className="modal-message">
+          Are you sure you want to delete the role{" "}
+          <strong>"{role.name}"</strong>?
+          <br />
+          <span style={{ color: "#ef4444", fontSize: "0.8rem" }}>
+            This action cannot be undone.
+          </span>
+        </p>
+        <div className="modal-actions">
+          <button className="btn btn--outline" onClick={onCancel}>
+            Cancel
+          </button>
+          <button className="btn btn--danger" onClick={onConfirm}>
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default DeleteRole;
