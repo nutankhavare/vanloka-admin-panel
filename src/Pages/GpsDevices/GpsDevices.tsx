@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
-import Table, { Column } from '../../Components/Table/Table';
-import Pagination from '../../Components/Table/Pagination';
-
+import React, { useState } from "react";
+import Pagination from "../../Components/Table/Pagination";
+import Table, { Column } from "../../Components/Table/Table";
+import "./GpsDevices.css";
 interface GpsDevice {
   id: number;
   deviceId: string;
@@ -9,61 +9,205 @@ interface GpsDevice {
   model: string;
   organisation: string;
   assignedTo: string;
-  lat: string;
-  lng: string;
-  speed: number;
-  status: 'Moving' | 'Stationary' | 'Offline';
+  battery: number;
+  signal: number;
+  status: "Moving" | "Stationary" | "Offline";
   lastUpdate: string;
 }
 
-const mockGps: GpsDevice[] = Array.from({ length: 14 }, (_, i) => ({
+const mockGps: GpsDevice[] = Array.from({ length: 24 }, (_, i) => ({
   id: i + 1,
-  deviceId: `GPS-${String(i + 2001).padStart(4, '0')}`,
-  imei: `35${String(i + 100000000000000).slice(1)}`,
-  model: ['Teltonika FMB920', 'Queclink GL300', 'Concox AT4', 'Ruptela FM-Eco4'][i % 4],
-  organisation: ['TechCorp', 'InfoSys', 'Wipro', 'HCL'][i % 4],
-  assignedTo: `Vehicle ${i + 1}`,
-  lat: (12.9716 + i * 0.01).toFixed(4),
-  lng: (77.5946 + i * 0.01).toFixed(4),
-  speed: i % 3 === 0 ? 0 : Math.floor(Math.random() * 80) + 20,
-  status: (i % 5 === 0 ? 'Offline' : i % 3 === 0 ? 'Stationary' : 'Moving') as GpsDevice['status'],
-  lastUpdate: new Date(Date.now() - i * 1800000).toLocaleString('en-IN'),
+  deviceId: `VN-${9900 + i}`,
+  imei: `8642210${100 + i}`,
+  model: ["Teltonika FMB920", "Queclink GL300"][i % 2],
+  organisation: ["Logistics Pro", "Urban Fleet"][i % 2],
+  assignedTo:
+    i % 4 === 0
+      ? "Unassigned"
+      : ["Robert Fox", "Sarah Jenkins", "David Chen"][i % 3],
+  battery: Math.floor(Math.random() * 100),
+  signal: Math.floor(Math.random() * 4),
+  status: i % 5 === 0 ? "Offline" : i % 3 === 0 ? "Stationary" : "Moving",
+  lastUpdate: "2 mins ago",
 }));
 
-const statusColors: Record<string, string> = { Moving: '#10b981', Stationary: '#f59e0b', Offline: '#ef4444' };
+const statusColors: Record<string, string> = {
+  Moving: "#10b981",
+  Stationary: "#f59e0b",
+  Offline: "#ef4444",
+};
 
 const GpsDevices: React.FC = () => {
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const perPage = 10;
-  const filtered = mockGps.filter(g => g.deviceId.toLowerCase().includes(search.toLowerCase()) || g.model.toLowerCase().includes(search.toLowerCase()));
+
+  const filtered = mockGps.filter(
+    (g) =>
+      g.deviceId.toLowerCase().includes(search.toLowerCase()) ||
+      g.assignedTo.toLowerCase().includes(search.toLowerCase()),
+  );
+
   const paginated = filtered.slice((page - 1) * perPage, page * perPage);
 
   const columns: Column<GpsDevice>[] = [
-    { key: 'deviceId', label: 'Device ID' },
-    { key: 'model', label: 'Model' },
-    { key: 'imei', label: 'IMEI' },
-    { key: 'organisation', label: 'Organisation' },
-    { key: 'assignedTo', label: 'Assigned To' },
-    { key: 'speed', label: 'Speed', render: (val) => `${val} km/h` },
-    { key: 'status', label: 'Status', render: (val) => <span className="status-badge" style={{ background: statusColors[String(val)] + '20', color: statusColors[String(val)] }}>{String(val)}</span> },
-    { key: 'lastUpdate', label: 'Last Update' },
-    { key: 'actions', label: 'Actions', render: () => <div className="table-actions"><button className="action-btn action-btn--view">Track</button><button className="action-btn action-btn--edit">Edit</button></div> },
+    { key: "deviceId", label: "DEVICE ID" },
+    { key: "assignedTo", label: "ASSIGNED TO" },
+
+    {
+      key: "battery",
+      label: "BATTERY",
+      render: (val) => (
+        <div className="battery-bar">
+          <div className="battery-fill" style={{ width: `${val}%` }} />
+          <span>{val}%</span>
+        </div>
+      ),
+    },
+
+    {
+      key: "status",
+      label: "STATUS",
+      render: (val) => (
+        <span
+          className="status-badge"
+          style={{
+            background: statusColors[val] + "20",
+            color: statusColors[val],
+          }}
+        >
+          {val}
+        </span>
+      ),
+    },
+
+    { key: "lastUpdate", label: "LAST UPDATE" },
   ];
 
   return (
-    <div className="page-container">
+    <div className="gps-page">
+      {/* HEADER */}
       <div className="page-header">
-        <div><h1 className="page-title">GPS Devices</h1><p className="page-subtitle">{filtered.length} GPS devices</p></div>
-        <button className="btn btn--primary">+ Add GPS Device</button>
-      </div>
-      <div className="card">
-        <div className="table-toolbar">
-          <input className="search-input" placeholder="Search GPS devices..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} />
-          <select className="filter-select"><option>All Status</option><option>Moving</option><option>Stationary</option><option>Offline</option></select>
+        <div>
+          <h1>GPS Devices</h1>
+          <p>Manage GPS trackers across your fleet in real time.</p>
         </div>
-        <Table columns={columns} data={paginated} />
-        <Pagination currentPage={page} totalPages={Math.ceil(filtered.length / perPage)} onPageChange={setPage} totalItems={filtered.length} itemsPerPage={perPage} />
+
+        <div className="header-actions">
+          <button className="btn">Import</button>
+          <button className="btn btn-primary">+ Add GPS Device</button>
+        </div>
+      </div>
+
+      {/* STATS */}
+      <div className="stats-grid">
+        <div className="stat-card">
+          <p>Total GPS Devices</p>
+          <h2>1,240</h2>
+        </div>
+
+        <div className="stat-card">
+          <p>Active Devices</p>
+          <h2>1,180</h2>
+        </div>
+
+        <div className="stat-card">
+          <p>Assigned Devices</p>
+          <h2>950</h2>
+        </div>
+
+        <div className="stat-card">
+          <p>Offline Devices</p>
+          <h2>45</h2>
+        </div>
+
+        <div className="stat-card critical">
+          <p>Low Battery</p>
+          <h2>12</h2>
+        </div>
+      </div>
+
+      {/* FILTER BAR */}
+      <div className="filter-bar">
+        <input
+          placeholder="Search Device ID, IMEI, or Traveller..."
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
+        />
+
+        <select>
+          <option>Organisation: All</option>
+        </select>
+
+        <select>
+          <option>Status: All</option>
+          <option>Moving</option>
+          <option>Stationary</option>
+          <option>Offline</option>
+        </select>
+
+        <select>
+          <option>Assignment: All</option>
+        </select>
+      </div>
+
+      {/* MAIN GRID */}
+      <div className="gps-layout">
+        {/* TABLE */}
+        <div className="table-card">
+          <div className="table-actions-bar">
+            <span>3 Selected</span>
+
+            <button>Assign</button>
+            <button>Disable</button>
+            <button>Export</button>
+          </div>
+
+          <Table columns={columns} data={paginated} />
+
+          <Pagination
+            currentPage={page}
+            totalPages={Math.ceil(filtered.length / perPage)}
+            onPageChange={setPage}
+            totalItems={filtered.length}
+            itemsPerPage={perPage}
+          />
+        </div>
+
+        {/* RIGHT PANEL */}
+        <div className="side-panel">
+          {/* MAP */}
+          <div className="card">
+            <h3>Device Location Map</h3>
+
+            <div className="map-placeholder">Map View</div>
+          </div>
+
+          {/* QUICK DETAILS */}
+          <div className="card">
+            <h3>Quick Details</h3>
+
+            <p>
+              <strong>Model</strong>
+            </p>
+            <p>Teltonika FMB920</p>
+
+            <p>
+              <strong>Last Sync</strong>
+            </p>
+            <p>2 mins ago</p>
+
+            <p>
+              <strong>Uptime</strong>
+            </p>
+            <p>14d 06h</p>
+
+            <button className="btn btn-primary">View Full Analytics</button>
+          </div>
+        </div>
       </div>
     </div>
   );

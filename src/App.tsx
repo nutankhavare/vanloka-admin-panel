@@ -12,6 +12,7 @@ import DashboardPage from "./Pages/DashboardPage";
 import Feedbacks from "./Pages/Feedbacks/Feedbacks";
 import GpsDevices from "./Pages/GpsDevices/GpsDevices";
 import Organisations from "./Pages/Organisations/OrgIndexPage";
+import OrgShowPage from "./Pages/Organisations/OrgShowPage";
 import {
   initialOrganisations,
   Organisation,
@@ -53,6 +54,10 @@ const ProtectedLayout = () => {
 
   const handleDeleteRole = (id: number) => {
     setRoles((prev) => prev.filter((role) => role.id !== id));
+  };
+
+  const handleDeleteOrganisation = (id: number) => {
+    setOrganisations((prev) => prev.filter((org) => org.id !== id));
   };
 
   if (!isAuthenticated) return <Navigate to="/login" replace />;
@@ -102,6 +107,15 @@ const ProtectedLayout = () => {
             <Route
               path="/organisations"
               element={<Organisations organisations={organisations} />}
+            />
+            <Route
+              path="/organisations/view/:id"
+              element={
+                <OrgShowPage
+                  organisations={organisations}
+                  onDelete={handleDeleteOrganisation}
+                />
+              }
             />
             <Route path="/staffs" element={<Staffs />} />
             <Route path="/app-users" element={<AppUsers />} />

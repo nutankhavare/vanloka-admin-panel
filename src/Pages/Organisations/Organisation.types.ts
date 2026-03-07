@@ -1,4 +1,8 @@
-export type OrgType = "OFFICE" | "INSTITUTION" | "MOTOR_DRIVING_SCHOOL";
+export type OrgType =
+  | "OFFICE"
+  | "INSTITUTION"
+  | "MOTOR_DRIVING_SCHOOL"
+  | "VENDOR";
 
 export interface Organisation {
   id: number;
@@ -64,10 +68,116 @@ export const ORG_TYPES: OrgType[] = [
   "OFFICE",
   "INSTITUTION",
   "MOTOR_DRIVING_SCHOOL",
+  "VENDOR",
 ];
 
 export const ORG_TYPE_LABELS: Record<OrgType, string> = {
   OFFICE: "Office",
   INSTITUTION: "Institution",
   MOTOR_DRIVING_SCHOOL: "Motor Driving School",
+  VENDOR: "Vendor",
 };
+
+export interface MotorDrivingSchoolData {
+  driving_school_name: string;
+  license_number_rto: string;
+  license_issue_date: string;
+  license_expiry_date: string;
+  udyam_msme_registration_no: string;
+  registration_type: string;
+  registration_number: string;
+  registration_date: string;
+  pan_number: string;
+  gst_number: string;
+  driving_school_phone: string;
+  driving_school_email: string;
+  domain: string;
+  subscription_plan?: number;
+  state?: string;
+  district?: string;
+  city?: string;
+  address?: string;
+  // File fields
+  license_certificate_doc?: File;
+  gst_certificate_doc?: File;
+  pan_card_doc?: File;
+  udyam_msme_certificate_doc?: File;
+  registration_certificate_doc?: File;
+  additional_doc?: File;
+}
+
+export interface OfficeData {
+  organisation_name: string;
+  organisation_type: string;
+  registration_type: string;
+  registration_number: string;
+  registration_date: string;
+  gst_number: string;
+  pan_number: string;
+  tan_number?: string;
+  udyam_msme_registration_no: string;
+  domain: string;
+  subscription_plan?: number;
+  state?: string;
+  district?: string;
+  city?: string;
+  address?: string;
+  number_of_employees?: number;
+  number_of_vehicles?: number;
+  number_of_travellers?: number;
+  number_of_gps?: number;
+  number_of_beacons?: number;
+  shifts?: number;
+  units_branches?: number;
+  // File fields
+  registration_certificate_doc?: File;
+  gst_certificate_doc?: File;
+  pan_card_doc?: File;
+  udyam_msme_certificate_doc?: File;
+  transport_policy_doc?: File;
+  safety_sop_doc?: File;
+  vendor_policy_doc?: File;
+  driver_vetting_policy_doc?: File;
+  insurance_certificate_doc?: File;
+  subscription_agreement_doc?: File;
+  additional_doc?: File;
+}
+
+export interface InstitutionData {
+  institution_name: string;
+  institution_type: string;
+  registration_type: string;
+  registration_number: string;
+  registration_date: string;
+  gst_number: string;
+  pan_number: string;
+  udyam_msme_registration_no: string;
+  domain: string;
+  subscription_plan?: number;
+  state?: string;
+  district?: string;
+  city?: string;
+  address?: string;
+  number_of_students?: number;
+  number_of_staff?: number;
+  number_of_vehicles?: number;
+  number_of_gps?: number;
+  number_of_beacons?: number;
+  // File fields
+  registration_certificate_doc?: File;
+  gst_certificate_doc?: File;
+  pan_card_doc?: File;
+  udyam_msme_certificate_doc?: File;
+  transport_policy_doc?: File;
+  safety_sop_doc?: File;
+  vendor_policy_doc?: File;
+  driver_vetting_policy_doc?: File;
+  insurance_certificate_doc?: File;
+  subscription_agreement_doc?: File;
+  additional_doc?: File;
+}
+
+export interface OnboardingData {
+  type: string;
+  [key: string]: any;
+}
