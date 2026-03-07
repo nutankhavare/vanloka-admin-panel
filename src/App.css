@@ -343,6 +343,21 @@ body {
   font-size: 1.25rem;
   flex-shrink: 0;
 }
+.input-field {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #fff;
+  transition: all 0.2s ease;
+}
+
+.input-field:focus {
+  border-color: #3b82f6;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(59,130,246,0.15);
+}
 .stat-value {
   font-size: 1.5rem;
   font-weight: 700;
