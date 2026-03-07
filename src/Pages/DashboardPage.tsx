@@ -1,5 +1,6 @@
 import React from "react";
 import { useAuth } from "../Context/AuthContext";
+import "./dashboard.css";
 
 const stats = [
   {
@@ -75,85 +76,60 @@ const DashboardPage: React.FC = () => {
 
   return (
     <div className="page-container">
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Dashboard</h1>
-          <p className="page-subtitle">
-            Welcome back, {user?.name || "Admin"}! Here's what's happening.
-          </p>
-        </div>
-        <div className="page-date">
-          {new Date().toLocaleDateString("en-IN", {
-            weekday: "long",
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-          })}
-        </div>
+      <div className="dashboard-header">
+        <h1 className="page-title">DASHBOARD</h1>
       </div>
-
-      <div className="stats-grid">
-        {stats.map((stat) => (
-          <div key={stat.label} className="stat-card">
-            <div
-              className="stat-icon"
-              style={{ background: stat.color + "20", color: stat.color }}
-            >
-              {stat.icon}
-            </div>
-            <div className="stat-content">
-              <div className="stat-value">{stat.value}</div>
-              <div className="stat-label">{stat.label}</div>
-              <div className="stat-change positive">
-                {stat.change} this month
-              </div>
-            </div>
+      <div className="dashboard-top-row">
+        <div className="dashboard-card dashboard-card-vehicles">
+          <div className="dashboard-card-label">TOTAL VEHICLES</div>
+          <div className="dashboard-card-value">0</div>
+        </div>
+        <div className="dashboard-card dashboard-card-status">
+          <div className="dashboard-card-label">SYSTEM STATUS</div>
+          <div
+            className="dashboard-card-value"
+            style={{ color: "#22c55e", fontWeight: 700 }}
+          >
+            ONLINE
           </div>
-        ))}
+        </div>
+        <button className="dashboard-refresh-btn">REFRESH</button>
       </div>
-
-      <div className="dashboard-grid">
-        <div className="card">
-          <div className="card-header">
-            <h3 className="card-title">Recent Activity</h3>
-            <button className="card-action">View All</button>
-          </div>
-          <div className="activity-list">
-            {recentActivity.map((item) => (
-              <div key={item.id} className="activity-item">
-                <div className="activity-dot"></div>
-                <div className="activity-content">
-                  <div className="activity-user">{item.user}</div>
-                  <div className="activity-action">{item.action}</div>
+      <div className="dashboard-main-row">
+        <div className="dashboard-map-panel">
+          <div className="dashboard-map">
+            {/* Map background placeholder */}
+            <div className="dashboard-map-bg">
+              <img
+                src="https://maps.googleapis.com/maps/api/staticmap?center=Chicago,IL&zoom=12&size=600x400&maptype=roadmap&key=YOUR_API_KEY"
+                alt="Map"
+                style={{ width: "100%", height: "100%", opacity: 0.2 }}
+              />
+            </div>
+            <div className="dashboard-map-overlay">
+              <div className="dashboard-map-no-vehicles">
+                <div className="dashboard-map-no-vehicles-title">
+                  NO VEHICLES ACTIVE
                 </div>
-                <div className="activity-time">{item.time}</div>
+                <div className="dashboard-map-no-vehicles-desc">
+                  Your fleet seems to be offline or empty.
+                  <br />
+                  Connect a device to start tracking.
+                </div>
               </div>
-            ))}
+            </div>
           </div>
         </div>
-
-        <div className="card">
-          <div className="card-header">
-            <h3 className="card-title">Quick Actions</h3>
-          </div>
-          <div className="quick-actions">
-            {[
-              { label: "Add Organisation", icon: "🏢", path: "/organisations" },
-              { label: "Manage Plans", icon: "💳", path: "/plans" },
-              { label: "View Reports", icon: "📊", path: "/reports" },
-              { label: "Staff Management", icon: "👥", path: "/staffs" },
-              { label: "App Users", icon: "📱", path: "/app-users" },
-              { label: "Settings", icon: "⚙️", path: "/settings" },
-            ].map((action) => (
-              <a
-                key={action.label}
-                href={action.path}
-                className="quick-action-btn"
-              >
-                <span>{action.icon}</span>
-                <span>{action.label}</span>
-              </a>
-            ))}
+        <div className="dashboard-side-panel">
+          <div className="dashboard-select-vehicle">
+            <div className="dashboard-select-vehicle-icon">⚙️</div>
+            <div className="dashboard-select-vehicle-title">
+              SELECT A VEHICLE
+            </div>
+            <div className="dashboard-select-vehicle-desc">
+              Click on a vehicle on the map to view real-time location and
+              status details.
+            </div>
           </div>
         </div>
       </div>

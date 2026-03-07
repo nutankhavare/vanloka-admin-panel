@@ -1,10 +1,12 @@
 import React, { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useAuth } from "../../Context/AuthContext";
 import "./Organisation.css";
 import { Organisation } from "./Organisation.types";
 
 interface OrgShowPageProps {
   organisations: Organisation[];
+  onDelete: (id: number) => void;
 }
 
 type Tab =
@@ -26,11 +28,30 @@ const TABS: { key: Tab; label: string; icon: string }[] = [
   { key: "travellers", label: "Travellers", icon: "✈️" },
 ];
 
-const OrgShowPage: React.FC<OrgShowPageProps> = ({ organisations }) => {
+const OrgShowPage: React.FC<OrgShowPageProps> = ({
+  organisations,
+  onDelete,
+}) => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { id } = useParams<{ id: string }>();
   const org = organisations.find((o) => o.id === Number(id));
   const [activeTab, setActiveTab] = useState<Tab>("overview");
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+
+  const handleDeleteClick = () => {
+    if (user?.role !== "Super Admin") {
+      alert("Only Super Admin can delete organisations.");
+      return;
+    }
+    setShowDeleteModal(true);
+  };
+
+  const handleDeleteConfirm = () => {
+    onDelete(org.id);
+    setShowDeleteModal(false);
+    navigate("/organisations");
+  };
 
   if (!org) {
     return (
@@ -88,6 +109,9 @@ const OrgShowPage: React.FC<OrgShowPageProps> = ({ organisations }) => {
         >
           ✏️ EDIT
         </button>
+        <button className="org-onboard-btn" onClick={handleDeleteClick}>
+          🗑️ DELETE
+        </button>
       </div>
 
       {/* Tabs */}
@@ -115,6 +139,42 @@ const OrgShowPage: React.FC<OrgShowPageProps> = ({ organisations }) => {
           <EmptyTab icon="✈️" label="Travellers" />
         )}
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteModal && (
+        <div
+          className="modal-overlay"
+          onClick={() => setShowDeleteModal(false)}
+        >
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h3>Delete Organisation</h3>
+            </div>
+            <div className="modal-body">
+              <p>Are you sure you want to delete "{org.name}"?</p>
+              <p
+                style={{ color: "var(--text-secondary)", fontSize: "0.875rem" }}
+              >
+                This action cannot be undone.
+              </p>
+            </div>
+            <div className="modal-footer">
+              <button
+                className="btn modal-cancel-btn"
+                onClick={() => setShowDeleteModal(false)}
+              >
+                Cancel
+              </button>
+              <button
+                className="btn modal-delete-btn"
+                onClick={handleDeleteConfirm}
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -122,6 +182,64 @@ const OrgShowPage: React.FC<OrgShowPageProps> = ({ organisations }) => {
 /* ---- Overview Tab ---- */
 const OverviewTab: React.FC<{ org: Organisation }> = ({ org }) => (
   <div>
+    {/* Quick Stats */}
+    <div className="org-info-grid" style={{ marginBottom: "2rem" }}>
+      <div className="org-info-item">
+        <div className="org-info-label">Total Staff</div>
+        <div
+          className="org-info-value"
+          style={{
+            fontSize: "1.5rem",
+            fontWeight: "bold",
+            color: "var(--primary)",
+          }}
+        >
+          0
+        </div>
+      </div>
+      <div className="org-info-item">
+        <div className="org-info-label">Active Vehicles</div>
+        <div
+          className="org-info-value"
+          style={{
+            fontSize: "1.5rem",
+            fontWeight: "bold",
+            color: "var(--primary)",
+          }}
+        >
+          0
+        </div>
+      </div>
+      <div className="org-info-item">
+        <div className="org-info-label">GPS Devices</div>
+        <div
+          className="org-info-value"
+          style={{
+            fontSize: "1.5rem",
+            fontWeight: "bold",
+            color: "var(--primary)",
+          }}
+        >
+          0
+        </div>
+      </div>
+      <div className="org-info-item">
+        <div className="org-info-label">Beacon Devices</div>
+        <div
+          className="org-info-value"
+          style={{
+            fontSize: "1.5rem",
+            fontWeight: "bold",
+            color: "var(--primary)",
+          }}
+        >
+          0
+        </div>
+      </div>
+    </div>
+
+    <hr className="org-section-divider" />
+
     <div
       style={{
         fontWeight: 700,
