@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import "./RolesPermissions.css";
 import { ALL_PERMISSIONS, Role } from "./types";
-
 interface AddRoleProps {
   onAdd: (role: Omit<Role, "id" | "createdAt">) => void;
 }
@@ -9,6 +9,7 @@ interface AddRoleProps {
 const AddRole: React.FC<AddRoleProps> = ({ onAdd }) => {
   const navigate = useNavigate();
   const [roleName, setRoleName] = useState("");
+  const [description, setDescription] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
   const [error, setError] = useState("");
 
@@ -29,7 +30,11 @@ const AddRole: React.FC<AddRoleProps> = ({ onAdd }) => {
       setError("Role name is required");
       return;
     }
-    onAdd({ name: roleName.trim().toUpperCase(), permissions: selected });
+    onAdd({
+      name: roleName.trim().toUpperCase(),
+      description: description.trim() || undefined,
+      permissions: selected,
+    });
     navigate("/roles-permissions");
   };
 
@@ -73,9 +78,18 @@ const AddRole: React.FC<AddRoleProps> = ({ onAdd }) => {
                   }}
                 />
                 {error && <div className="input-error-msg">{error}</div>}
+              </div>
+              <div className="form-group">
+                <label className="form-label">DESCRIPTION (Optional)</label>
+                <textarea
+                  className="form-input"
+                  placeholder="Describe the role responsibilities..."
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  rows={3}
+                />
                 <div className="input-hint">
-                  Use a descriptive name. This will be displayed in user
-                  profiles.
+                  Provide a brief description of what this role entails.
                 </div>
               </div>
             </div>
@@ -119,6 +133,12 @@ const AddRole: React.FC<AddRoleProps> = ({ onAdd }) => {
           </div>
 
           <div className="rp-form-footer">
+            <button
+              className="btn rp-cancel-btn"
+              onClick={() => navigate("/roles-permissions")}
+            >
+              ❌ CANCEL
+            </button>
             <button className="btn rp-save-btn" onClick={handleSave}>
               💾 SAVE
             </button>

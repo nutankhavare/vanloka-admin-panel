@@ -1,4 +1,5 @@
 import React from "react";
+import "./RolesPermissions.css";
 import { Role } from "./types";
 
 interface DeleteRoleProps {
@@ -13,11 +14,11 @@ const DeleteRole: React.FC<DeleteRoleProps> = ({
   onCancel,
 }) => {
   return (
-    <div className="modal-overlay" onClick={onCancel}>
-      <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-icon">🗑️</div>
-        <h2 className="modal-title">Delete Role</h2>
-        <p className="modal-message">
+    <div className="rp-modal-overlay" onClick={onCancel}>
+      <div className="rp-modal-box" onClick={(e) => e.stopPropagation()}>
+        <div className="rp-modal-icon">🗑️</div>
+        <h2 className="rp-modal-title">Delete Role</h2>
+        <p className="rp-modal-message">
           Are you sure you want to delete the role{" "}
           <strong>"{role.name}"</strong>?
           <br />
@@ -25,7 +26,7 @@ const DeleteRole: React.FC<DeleteRoleProps> = ({
             This action cannot be undone.
           </span>
         </p>
-        <div className="modal-actions">
+        <div className="rp-modal-actions">
           <button className="btn btn--outline" onClick={onCancel}>
             Cancel
           </button>

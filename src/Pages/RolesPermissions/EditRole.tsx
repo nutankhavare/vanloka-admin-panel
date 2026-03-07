@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import "./RolesPermissions.css";
 import { ALL_PERMISSIONS, Role } from "./types";
-
 interface EditRoleProps {
   roles: Role[];
   onEdit: (id: number, updated: Omit<Role, "id" | "createdAt">) => void;

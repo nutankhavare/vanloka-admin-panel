@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DeleteRole from "./DeleteRole";
+import "./RolesPermissions.css";
 import { Role } from "./types";
-
 interface RolesPermissionsProps {
   roles: Role[];
   onDelete: (id: number) => void;
